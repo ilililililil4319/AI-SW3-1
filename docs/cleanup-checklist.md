@@ -1,0 +1,48 @@
+# 클라우드 자원 점검 및 정리 체크리스트
+
+> ⏳ 표시는 아직 실행하지 않은 칸입니다.
+
+## 1. 만든 자원
+
+| 자원 | 식별자 | 생성 시각 | 과금 시작 시점 | 정리 후 조회 결과 |
+| --- | --- | --- | --- | --- |
+| EC2 인스턴스 | ⏳ | ⏳ | 실행 중(running)이<br>된 때부터 | ⏳ |
+| 키페어 | ⏳ | ⏳ | 해당 없음 (무료) | ⏳ |
+| EBS 볼륨 | ⏳ | ⏳ | 볼륨이 만들어진<br>때부터 | ⏳ |
+| 보안 그룹 | ⏳ | 해당 없음 | 해당 없음 (무료) | ⏳ |
+| 공인 IPv4 주소 | ⏳ | 해당 없음 | 주소가 붙은<br>때부터 | ⏳ |
+
+## 2. 자원별 비용 (2026-12-23 조사)
+
+| 자원 | 서울 리전 요금 | 멈춤(stopped)일 때 | 없애는 방법 |
+| --- | --- | --- | --- |
+| t3.micro | 시간당 0.013달러 | 안 나감 | 인스턴스 종료 |
+| EBS gp3 8GiB | GB당 월 0.0912달러<br>(8GiB 약 0.73달러) | 계속 나감 | 종료할 때 함께 삭제 |
+| 공인 IPv4 | 시간당 0.005달러 | 자동 할당 주소는<br>반납되어 안 나감 | 인스턴스 중지, 종료 |
+| 키페어, 보안 그룹 | 무료 | 무료 | 직접 삭제 |
+
+셋을 더하면 한 시간에 약 0.019달러, 세 시간에 약 0.06달러입니다. 무료 플랜 계정이면 크레딧에서 빠집니다.
+
+출처: [EC2 상태별 과금](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html), [공인 IPv4 요금](https://aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights), [EBS 요금](https://aws.amazon.com/ebs/pricing), [t3.micro 서울 요금](https://www.doit.com/compute/spot/ap-northeast-2/t3.micro), [gp3 서울 요금(2025년 4월 기준)](https://dev.classmethod.jp/articles/jw-migrate-storage-types-gp2-to-gp3-on-amazon-ebs)
+
+### 내 말로 정리
+
+⏳
+
+## 3. 정리 후 다시 조회한 결과
+
+⏳ `scripts/cloudshell/03_after_cleanup.sh`
+
+## 4. CloudTrail 이벤트 2건
+
+| 시각 | 이벤트 | 사용자 | 인스턴스 ID |
+| --- | --- | --- | --- |
+| ⏳ | RunInstances | ⏳ | ⏳ |
+| ⏳ | TerminateInstances | ⏳ | ⏳ |
+
+⏳ `scripts/cloudshell/04_cloudtrail.sh`
+
+## 5. 내 컴퓨터와 AI 서비스 정리
+
+- [ ] 노트북의 `sw3-key.pem` 삭제
+- [ ] AI API 키 폐기
