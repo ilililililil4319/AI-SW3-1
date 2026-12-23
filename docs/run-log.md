@@ -8,11 +8,32 @@
 
 ### 1-1. 콘솔 화면에 보인 글자
 
-⏳
+루트 사용자에는 MFA를 등록했다. (가상 디바이스 `my-phone`, 2026-12-23) 그 뒤 실습용 사용자로 다시 로그인했다.
+
+```text
+계정 메뉴
+ haha-study (4149-****-4825)
+ sw3-user
+리전 선택
+ 아시아 태평양(서울)
+```
 
 ### 1-2. 계정 번호와 사용자 ARN
 
-⏳ `scripts/cloudshell/01_identity.sh`
+`scripts/cloudshell/01_identity.sh`, 2026-12-23 08:13:24 UTC (한국 시간 17:13:24)
+
+```text
+$ aws sts get-caller-identity
+{
+    "UserId": "AIDAWBG5EIZU4FRZY6OSF",
+    "Account": "4149****4825",
+    "Arn": "arn:aws:iam::4149****4825:user/sw3-user"
+}
+$ echo "$AWS_REGION"
+ap-northeast-2
+```
+
+루트가 아닌 IAM 사용자이고, 서울 리전이다.
 
 ## 2. 인스턴스와 SSH 접속
 
