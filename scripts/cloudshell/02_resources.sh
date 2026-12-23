@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# [CloudShell] 요구사항 2, 5: 만든 자원의 식별자와 생성 시각. 껐다 켠 뒤에도 다시 실행한다.
+source "$(dirname "$0")/../lib.sh"
+start_log "${1:-02_resources}" "만든 자원 목록"
+R="--region $SW3_REGION"
+ids="$(aws ec2 describe-instances $R --filters "Name=tag:Name,Values=$SW3_NAME" "Name=instance-state-name,Values=pending,running,stopping,stopped" --query 'Reservations[].Instances[].InstanceId' --output text)" || stop "인스턴스를 조회하지 못했습니다."
+[ "$(wc -w <<<"$ids")" -eq 1 ] || stop "이름이 $SW3_NAME 인 인스턴스가 1대여야 합니다. 지금 찾은 것: ${ids:-없음}"
+IID="$ids"
+section "EC2 인스턴스"
+run "aws ec2 describe-instances $R --instance-ids $IID --query 'Reservations[].Instances[].{Id:InstanceId,Type:InstanceType,State:State.Name,Launch:LaunchTime,PublicIp:PublicIpAddress,PrivateIp:PrivateIpAddress,Key:KeyName}' --output table" || stop "조회 실패"
+section "CPU 크레딧 방식 (standard면 추가 CPU 요금 없음)"
+run "aws ec2 describe-instance-credit-specifications $R --instance-ids $IID --query 'InstanceCreditSpecifications[].CpuCredits' --output text"
+section "키페어"
+run "aws ec2 describe-key-pairs $R --key-names $SW3_KEY --query 'KeyPairs[].{Name:KeyName,Id:KeyPairId,Created:CreateTime}' --output table" || stop "키페어 이름을 확인하세요."
+section "EBS 볼륨"
+run "aws ec2 describe-volumes $R --filters Name=attachment.instance-id,Values=$IID --query 'Volumes[].{Id:VolumeId,GiB:Size,Type:VolumeType,State:State,Created:CreateTime,DeleteWithInstance:Attachments[0].DeleteOnTermination}' --output table" || stop "조회 실패"
+VID="$(aws ec2 describe-volumes $R --filters "Name=attachment.instance-id,Values=$IID" --query 'Volumes[].VolumeId' --output text)"
+SID="$(aws ec2 describe-instances $R --instance-ids "$IID" --query 'Reservations[].Instances[].SecurityGroups[].GroupId' --output text)"
+[ "$(wc -w <<<"$SID")" -eq 1 ] || stop "보안 그룹이 1개가 아닙니다: $SID"
+section "보안 그룹과 SSH 22번 허용 출처"
+run "aws ec2 describe-security-groups $R --group-ids $SID --query 'SecurityGroups[].{Id:GroupId,Name:GroupName}' --output table"
+run "aws ec2 describe-security-group-rules $R --filters Name=group-id,Values=$SID --query 'SecurityGroupRules[?IsEgress==\`false\`].{Protocol:IpProtocol,From:FromPort,To:ToPort,SourceV4:CidrIpv4,SourceV6:CidrIpv6}' --output table"
+bad="$(aws ec2 describe-security-group-rules $R --filters "Name=group-id,Values=$SID" --query "SecurityGroupRules[?IsEgress==\`false\`].[FromPort,ToPort,CidrIpv4]" --output text | awk '!($1==22 && $2==22 && $3 ~ /\/32$/)')" || stop "규칙 조회 실패"
+if [ -z "$bad" ]; then say "✅ 들어오는 길은 22번, 주소 1개(/32)뿐입니다."; else say "❌ 내 IP의 22번 말고 다른 규칙이 있습니다. 콘솔에서 고치세요."; fi
+section "따로 잡아 둔 탄력적 IP (없어야 정상)"
+run "aws ec2 describe-addresses $R --query 'length(Addresses)'"
+# 종료 후에는 연결 정보가 사라지므로 식별자를 적어 둔다.
+printf 'IID=%s\nVID="%s"\nSID=%s\n' "$IID" "$VID" "$SID" > "$SW3_STATE"
+say ""; say "식별자를 기억해 두었습니다. 자원을 지운 뒤 03_after_cleanup.sh가 사용합니다."
+finish
