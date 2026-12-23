@@ -1,0 +1,14 @@
+# 비밀 정보: 절대 올리지 않는다
+*.pem
+*.ppk
+*.key
+.env
+.env.*
+*accessKeys*.csv
+*credentials*.csv
+
+# 실행하면서 생기는 것
+sw3-logs/
+__pycache__/
+*.pyc
+.vscode/
