@@ -71,6 +71,22 @@ bash scripts/cloudshell/02_resources.sh
 `<윈도우이름>`과 `<공인IP>`는 내 값으로 바꿉니다.
 
 ```bash
+mkdir -p ~/codyssey/본과정
+```
+
+```bash
+cd ~/codyssey/본과정
+```
+
+```bash
+git clone https://github.com/ilililililil4319/AI-SW3-1.git
+```
+
+```bash
+cd AI-SW3-1
+```
+
+```bash
 mkdir -p ~/.ssh
 ```
 
