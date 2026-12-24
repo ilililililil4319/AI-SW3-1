@@ -8,11 +8,11 @@
 
 | 자원 | 식별자 | 생성 시각 | 과금 시작 시점 | 정리 후 조회 결과 |
 | --- | --- | --- | --- | --- |
-| EC2 인스턴스 | `i-0ee9dc9c786c4bbde` | 2026-12-24<br>22:44:06 | 실행 중(running)이<br>된 때부터 | ⏳ |
-| 키페어 | `key-04a239bc1fbce4d75` | 2026-12-24<br>22:40:26 | 해당 없음 (무료) | ⏳ |
-| EBS 볼륨 | `vol-0184eff6703d03240` | 2026-12-24<br>22:44:07 | 볼륨이 만들어진<br>때부터 | ⏳ |
-| 보안 그룹 | `sg-080552ea9875f54c3` | 해당 없음 | 해당 없음 (무료) | ⏳ |
-| 공인 IPv4 주소 | `43.200.164.27`<br>(다시 켠 뒤) | 해당 없음 | 주소가 붙은<br>때부터 | ⏳ |
+| EC2 인스턴스 | `i-0ee9dc9c786c4bbde` | 2026-12-24<br>22:44:06 | 실행 중(running)이<br>된 때부터 | 종료됨<br>(terminated) |
+| 키페어 | `key-04a239bc1fbce4d75` | 2026-12-24<br>22:40:26 | 해당 없음 (무료) | 0개 |
+| EBS 볼륨 | `vol-0184eff6703d03240` | 2026-12-24<br>22:44:07 | 볼륨이 만들어진<br>때부터 | 0개 |
+| 보안 그룹 | `sg-080552ea9875f54c3` | 해당 없음 | 해당 없음 (무료) | 삭제됨<br>(default만 남음) |
+| 공인 IPv4 주소 | `43.200.164.27`<br>(다시 켠 뒤) | 해당 없음 | 주소가 붙은<br>때부터 | 반납됨<br>(인스턴스에 주소 없음,<br>탄력적 IP 0개) |
 
 ## 2. 자원별 비용 (2026-12-23 조사)
 
@@ -33,7 +33,39 @@
 
 ## 3. 정리 후 다시 조회한 결과
 
-⏳ `scripts/cloudshell/03_after_cleanup.sh`
+콘솔에서 인스턴스 종료, 키페어 삭제, 보안 그룹 삭제 순서로 정리했다.
+
+### 콘솔 화면에 보인 글자
+
+```text
+인스턴스 (1)
+ sw3-server  i-0ee9dc9c786c4bbde  종료됨  t3.micro
+키 페어
+ 표시할 키 페어 없음
+보안 그룹 (1)
+ sg-0a0f51acb0a864ab3  default
+```
+
+### 명령으로 다시 조회
+
+`scripts/cloudshell/03_after_cleanup.sh`, 2026-12-24 14:52:25 UTC (한국 시간 23:52:25)
+
+```text
+$ aws ec2 describe-instances --region ap-northeast-2 --filters Name=instance-id,Values=i-0ee9dc9c786c4bbde --query 'Reservations[].Instances[].State.Name' --output text
+terminated
+$ aws ec2 describe-instances --region ap-northeast-2 --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query 'length(Reservations[].Instances[])'
+0
+$ aws ec2 describe-volumes --region ap-northeast-2 --query 'length(Volumes)'
+0
+$ aws ec2 describe-key-pairs --region ap-northeast-2 --query 'length(KeyPairs)'
+0
+$ aws ec2 describe-addresses --region ap-northeast-2 --query 'length(Addresses)'
+0
+$ aws ec2 describe-snapshots --region ap-northeast-2 --owner-ids self --query 'length(Snapshots)'
+0
+$ aws ec2 describe-security-groups --region ap-northeast-2 --query 'SecurityGroups[].[GroupId,GroupName]' --output text
+sg-0a0f51acb0a864ab3    default
+```
 
 ## 4. CloudTrail 이벤트 2건
 
