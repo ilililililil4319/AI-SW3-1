@@ -71,12 +71,26 @@ sg-0a0f51acb0a864ab3    default
 
 | 시각 | 이벤트 | 사용자 | 인스턴스 ID |
 | --- | --- | --- | --- |
-| ⏳ | RunInstances | ⏳ | ⏳ |
-| ⏳ | TerminateInstances | ⏳ | ⏳ |
+| 2026-12-24<br>22:44:06 | RunInstances<br>(생성) | `sw3-user` | `i-0ee9dc9c786c4bbde` |
+| 2026-12-24<br>23:47:28 | TerminateInstances<br>(종료) | `sw3-user` | `i-0ee9dc9c786c4bbde` |
 
-⏳ `scripts/cloudshell/04_cloudtrail.sh`
+시각은 한국 시간입니다. 서버가 있던 시간은 1시간 3분입니다.
+
+`scripts/cloudshell/04_cloudtrail.sh`, 2026-12-24 14:54:18 UTC (한국 시간 23:54:18)
+
+```text
+$ aws cloudtrail lookup-events --region ap-northeast-2 --lookup-attributes AttributeKey=ResourceName,AttributeValue=i-0ee9dc9c786c4bbde --query 'Events[?EventName==`RunInstances` || EventName==`TerminateInstances`].[EventTime,EventName,Username]' --output text
+2026-12-24T14:47:28+00:00       TerminateInstances      sw3-user
+2026-12-24T13:44:06+00:00       RunInstances    sw3-user
+```
 
 ## 5. 내 컴퓨터와 AI 서비스 정리
 
-- [ ] 노트북의 `sw3-key.pem` 삭제
+- [x] 노트북의 `sw3-key.pem` 삭제
 - [ ] AI API 키 폐기
+
+```text
+$ rm -f ~/.ssh/sw3-key.pem
+$ ls ~/.ssh/sw3-key.pem
+ls: cannot access '/home/nt/.ssh/sw3-key.pem': No such file or directory
+```
