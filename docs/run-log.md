@@ -146,11 +146,56 @@ $ aws ec2 describe-addresses --region ap-northeast-2 --query 'length(Addresses)'
 
 ### 2-5. 인스턴스 안에서 확인
 
-⏳ `scripts/server/01_inside.sh`
+`scripts/server/01_inside.sh`, 2026-12-24 14:10:45 UTC (한국 시간 23:10:45)
+
+```text
+$ hostname
+ip-172-31-34-20
+$ whoami
+ubuntu
+$ grep PRETTY_NAME /etc/os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+$ python3 --version
+Python 3.14.4
+$ T=$(curl -fsS -m 5 -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60") && curl -fsS -m 5 -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/instance-id
+i-0ee9dc9c786c4bbde
+```
 
 ## 3. 웹 서버 응답
 
-⏳ `scripts/server/02_web.sh`
+`scripts/server/02_web.sh`, 2026-12-24 14:10:54 UTC (한국 시간 23:10:54)
+
+### 3-1. 설치와 실행
+
+```text
+$ sudo apt-get -o DPkg::Lock::Timeout=300 -qq update
+$ sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 -qq -y install nginx > /dev/null && nginx -v
+nginx version: nginx/1.28.3 (Ubuntu)
+$ sudo install -m 644 /home/ubuntu/AI-SW3-1/app/index.html /var/www/html/index.html
+$ sudo systemctl enable --now nginx
+Synchronizing state of nginx.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable nginx
+$ systemctl is-active nginx
+active
+```
+
+### 3-2. 응답
+
+```text
+$ curl -sSI http://localhost
+HTTP/1.1 200 OK
+Server: nginx/1.28.3 (Ubuntu)
+Date: Thu, 24 Dec 2026 14:11:15 GMT
+Content-Type: text/html
+Content-Length: 317
+Last-Modified: Thu, 24 Dec 2026 14:11:14 GMT
+Connection: keep-alive
+ETag: "6b2d2802-13d"
+Accept-Ranges: bytes
+
+$ curl -sS http://localhost | grep '<h1>'
+  <h1>Haha의 첫 클라우드 서버입니다</h1>
+```
 
 ## 4. AI API 호출과 키 관리
 
