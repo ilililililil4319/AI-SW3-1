@@ -26,3 +26,34 @@ Authentication code for device is not valid.
 ### 결과
 
 MFA 등록에 성공했다.
+
+## 2. SSH 허용 출처가 내 주소 하나가 아님 (2026-12-24)
+
+### 오류 메시지
+
+`scripts/cloudshell/02_resources.sh`가 보여 준 결과입니다.
+
+```text
+| From | Protocol  | SourceV4  |    SourceV6      | To   |
+|  22  |  tcp      |  None     |  2406:5900::/32  |  22  |
+❌ 내 IP의 22번 말고 다른 규칙이 있습니다. 콘솔에서 고치세요.
+```
+
+### 원인 좁히기
+
+- 인스턴스를 만들 때 SSH 소스로 내 IP를 골랐는데, IPv6 주소 범위가 들어가 있었다.
+- 서버의 공인 IP `13.209.6.92`는 IPv4이므로 이 규칙으로는 SSH로 들어갈 수 없다.
+- `/32`는 IPv4에서만 주소 한 개를 뜻한다. IPv6의 `/32`는 아주 넓은 범위다.
+
+### 조치
+
+1. 노트북에서 `https://checkip.amazonaws.com`을 열어 내 IPv4 주소를 확인했다.
+2. 보안 그룹 `sw3-sg`에서 IPv6 규칙을 지우고, SSH 소스에 내 IPv4 주소와 `/32`를 적었다.
+
+### 결과
+
+```text
+| From | Protocol  |     SourceV4       | SourceV6  | To   |
+|  22  |  tcp      |  49.169.xxx.xxx/32  |  None     |  22  |
+✅ 들어오는 길은 22번, 주소 1개(/32)뿐입니다.
+```

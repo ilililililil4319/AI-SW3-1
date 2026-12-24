@@ -39,7 +39,45 @@ ap-northeast-2
 
 ### 2-1. 인스턴스 식별자와 생성 시각
 
-⏳ `scripts/cloudshell/02_resources.sh`
+`scripts/cloudshell/02_resources.sh`, 2026-12-24 14:04:03 UTC (한국 시간 23:04:03)
+
+```text
+$ aws ec2 describe-instances --region ap-northeast-2 --instance-ids i-0ee9dc9c786c4bbde --query 'Reservations[].Instances[].{Id:InstanceId,Type:InstanceType,State:State.Name,Launch:LaunchTime,PublicIp:PublicIpAddress,PrivateIp:PrivateIpAddress,Key:KeyName}' --output table
+--------------------------------------------
+|             DescribeInstances            |
++------------+-----------------------------+
+|  Id        |  i-0ee9dc9c786c4bbde        |
+|  Key       |  sw3-key                    |
+|  Launch    |  2026-12-24T13:44:06+00:00  |
+|  PrivateIp |  172.31.34.20               |
+|  PublicIp  |  13.209.6.92                |
+|  State     |  running                    |
+|  Type      |  t3.micro                   |
++------------+-----------------------------+
+```
+
+CPU 크레딧 방식:
+
+```text
+$ aws ec2 describe-instance-credit-specifications --region ap-northeast-2 --instance-ids i-0ee9dc9c786c4bbde --query 'InstanceCreditSpecifications[].CpuCredits' --output text
+standard
+```
+
+디스크(EBS 볼륨):
+
+```text
+$ aws ec2 describe-volumes --region ap-northeast-2 --filters Name=attachment.instance-id,Values=i-0ee9dc9c786c4bbde --query 'Volumes[].{Id:VolumeId,GiB:Size,Type:VolumeType,State:State,Created:CreateTime,DeleteWithInstance:Attachments[0].DeleteOnTermination}' --output table
+------------------------------------------------------------
+|                      DescribeVolumes                     |
++---------------------+------------------------------------+
+|  Created            |  2026-12-24T13:44:07.563000+00:00  |
+|  DeleteWithInstance |  True                              |
+|  GiB                |  8                                 |
+|  Id                 |  vol-0184eff6703d03240             |
+|  State              |  in-use                            |
+|  Type               |  gp3                               |
++---------------------+------------------------------------+
+```
 
 ### 2-2. 키페어
 
@@ -47,7 +85,18 @@ ap-northeast-2
 | --- | --- |
 | 이름 | `sw3-key` |
 | 보관 위치 | 내 노트북 WSL의 `~/.ssh/sw3-key.pem` |
-| 생성 시각 | ⏳ |
+| 생성 시각 | 2026-12-24 13:40:26 UTC<br>(한국 시간 22:40:26) |
+
+```text
+$ aws ec2 describe-key-pairs --region ap-northeast-2 --key-names sw3-key --query 'KeyPairs[].{Name:KeyName,Id:KeyPairId,Created:CreateTime}' --output table
+--------------------------------------------------------------------------
+|                            DescribeKeyPairs                            |
++-----------------------------------+-------------------------+----------+
+|              Created              |           Id            |  Name    |
++-----------------------------------+-------------------------+----------+
+|  2026-12-24T13:40:26.865000+00:00 |  key-04a239bc1fbce4d75  |  sw3-key |
++-----------------------------------+-------------------------+----------+
+```
 
 ### 2-3. 접속 전 키 파일 권한과 접속 결과
 
@@ -55,7 +104,32 @@ ap-northeast-2
 
 ### 2-4. SSH 22/tcp 허용 출처
 
-⏳ `scripts/cloudshell/02_resources.sh`
+```text
+$ aws ec2 describe-security-groups --region ap-northeast-2 --group-ids sg-080552ea9875f54c3 --query 'SecurityGroups[].{Id:GroupId,Name:GroupName}' --output table
+------------------------------------
+|      DescribeSecurityGroups      |
++-----------------------+----------+
+|          Id           |  Name    |
++-----------------------+----------+
+|  sg-080552ea9875f54c3 |  sw3-sg  |
++-----------------------+----------+
+$ aws ec2 describe-security-group-rules --region ap-northeast-2 --filters Name=group-id,Values=sg-080552ea9875f54c3 --query 'SecurityGroupRules[?IsEgress==`false`].{Protocol:IpProtocol,From:FromPort,To:ToPort,SourceV4:CidrIpv4,SourceV6:CidrIpv6}' --output table
+------------------------------------------------------------
+|                DescribeSecurityGroupRules                |
++------+-----------+--------------------+-----------+------+
+| From | Protocol  |     SourceV4       | SourceV6  | To   |
++------+-----------+--------------------+-----------+------+
+|  22  |  tcp      |  49.169.xxx.xxx/32  |  None     |  22  |
++------+-----------+--------------------+-----------+------+
+```
+✅ 들어오는 길은 22번, 주소 1개(/32)뿐입니다.
+
+따로 잡아 둔 탄력적 IP:
+
+```text
+$ aws ec2 describe-addresses --region ap-northeast-2 --query 'length(Addresses)'
+0
+```
 
 ### 2-5. 인스턴스 안에서 확인
 
