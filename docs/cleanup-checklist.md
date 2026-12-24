@@ -87,7 +87,7 @@ $ aws cloudtrail lookup-events --region ap-northeast-2 --lookup-attributes Attri
 ## 5. 내 컴퓨터와 AI 서비스 정리
 
 - [x] 노트북의 `sw3-key.pem` 삭제
-- [ ] AI API 키 폐기
+- [x] AI API 키 폐기 (Google AI Studio에서 삭제)
 
 ```text
 $ rm -f ~/.ssh/sw3-key.pem
