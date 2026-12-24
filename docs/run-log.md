@@ -201,19 +201,86 @@ $ curl -sS http://localhost | grep '<h1>'
 
 ### 4-1. 고른 서비스와 데이터 사용 정책
 
-⏳
+| 항목 | 내용 |
+| --- | --- |
+| 서비스 | Google Gemini API, 무료 등급 |
+| 모델 | `gemini-3.1-flash-lite` |
+| 고른 이유 | 결제 수단을 등록하지 않아도 됨 |
+| 데이터 사용 정책 | 무료 등급에 보낸 내용과 받은 답은<br>구글의 제품 개선에 쓰일 수 있음 |
+| 그래서 지킨 것 | 개인정보 없이<br>자기소개 요청 한 문장만 보냄 |
+
+출처: [Gemini API 추가 서비스 약관](https://ai.google.dev/gemini-api/terms)
 
 ### 4-2. 환경변수 설정
 
-⏳
+키를 명령에 적지 않고 물어보는 칸에 붙여 넣었다. 그래서 화면과 셸 기록에 남지 않는다.
+
+```text
+$ read -rsp 'API 키: ' AI_API_KEY
+$ export AI_API_KEY
+$ printenv | grep -c ^AI_API_KEY=
+1
+```
 
 ### 4-3. 요청과 응답 원문
 
-⏳ `scripts/server/03_ai.sh`
+`scripts/server/03_ai.sh`, 2026-12-24 14:23:28 UTC (한국 시간 23:23:28)
+
+```text
+$ python3 /home/ubuntu/AI-SW3-1/app/call_once.py
+[모델] gemini-3.1-flash-lite
+[요청] 한 문장으로 자기소개를 써 주세요
+[상태 코드] 200
+[응답 본문 원문]
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "사용자의 질문에 명쾌하고 정확한 답변을 드리기 위해 끊임없이 학습하고 성장하는 인공지능 어시스턴트입니다.",
+            "thoughtSignature": "ErcBCrQBAVjVB3uPEnb15ddnldSd4C9b0FwQ42l0bo6uo/o5OZkJKsVpWjPATl/gTk20yD+yJ1Wuib87MMOxD4liv8n955kO4PtRDkYu/SfcrIDu/yQrfZxBiwfmBo1jkm8AgeUshE3gICIDnSDguT3nu1qq0BkxqgnWFn0Bh8zObUoAKtiDfg1nV1aKz0qLuXV4+kA6YnCPRrKIoXFV8j8gK0dLQMCASdxivKW24iNow3ZlkKZJNGFn"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 9,
+    "candidatesTokenCount": 32,
+    "totalTokenCount": 41,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 9
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.1-flash-lite",
+  "responseId": "4Sota5i3AdqZvr0P7O6KiQ8"
+}
+[응답] 사용자의 질문에 명쾌하고 정확한 답변을 드리기 위해 끊임없이 학습하고 성장하는 인공지능 어시스턴트입니다.
+```
 
 ### 4-4. 남은 키 확인과 제거
 
-⏳ `scripts/server/04_key_cleanup.sh`
+`scripts/server/04_key_cleanup.sh`, 2026-12-24 14:27:41 UTC (한국 시간 23:27:41)
+
+셸 기록을 파일로 내려놓은 뒤 홈 폴더 전체를 검사하고, 마지막에 환경변수를 지웠다.
+
+```text
+$ history -a
+$ bash scripts/server/04_key_cleanup.sh
+검사한 폴더: /home/ubuntu, 키가 든 파일: 0개
+✅ 키가 든 파일 0개
+$ unset AI_API_KEY
+$ printenv | grep -c AI_API_KEY
+0
+```
 
 ## 5. 보너스: 껐다 켜기
 

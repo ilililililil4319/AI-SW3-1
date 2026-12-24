@@ -57,3 +57,51 @@ MFA 등록에 성공했다.
 |  22  |  tcp      |  49.169.xxx.xxx/32  |  None     |  22  |
 ✅ 들어오는 길은 22번, 주소 1개(/32)뿐입니다.
 ```
+
+## 3. AI API 호출이 401로 거절됨 (2026-12-24)
+
+### 오류 메시지
+
+```text
+[상태 코드] 401
+[응답 본문 원문]
+{
+  "error": {
+    "code": 401,
+    "message": "API key not valid. Please pass a valid API key.",
+    "status": "UNAUTHENTICATED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+        "reason": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
+        "metadata": {
+          "method": "google.ai.generativelanguage.v1beta.GenerativeService.GenerateContent",
+          "service": "generativelanguage.googleapis.com"
+        }
+      }
+    ]
+  }
+}
+```
+
+### 원인 좁히기
+
+- 응답이 왔으므로 서버의 인터넷과 주소는 정상이고, 키가 문제라고 보았다.
+- 키를 화면에 드러내지 않으려고 글자 수와 앞 3글자만 확인했다.
+
+```text
+$ echo "글자 수: ${#AI_API_KEY}, 앞: ${AI_API_KEY:0:3}"
+글자 수: 318, 앞: AQ.
+```
+
+- 앞부분은 Gemini 키의 모양이 맞는데 너무 길었다. 318은 53의 6배여서, 53글자 키가 6번 붙여 넣어졌다고 보았다. 입력할 때 글자가 보이지 않아 알아차리지 못했다.
+
+### 조치
+
+같은 53글자가 6번 반복되는지 확인한 뒤 하나만 남기고 다시 호출했다.
+
+### 결과
+
+```text
+[상태 코드] 200
+```
