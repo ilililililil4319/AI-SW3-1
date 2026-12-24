@@ -100,7 +100,20 @@ $ aws ec2 describe-key-pairs --region ap-northeast-2 --key-names sw3-key --query
 
 ### 2-3. 접속 전 키 파일 권한과 접속 결과
 
-⏳ `scripts/local/01_key_and_ssh.sh`
+`scripts/local/01_key_and_ssh.sh`, 2026-12-24 14:08:26 UTC (한국 시간 23:08:26)
+
+```text
+$ stat -c '%a %A %n' ~/.ssh/sw3-key.pem
+400 -r-------- /home/nt/.ssh/sw3-key.pem
+```
+
+```text
+$ ssh -i ~/.ssh/sw3-key.pem -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new ubuntu@13.209.6.92 'hostname; whoami; uptime -p'
+Warning: Permanently added '13.209.6.92' (ED25519) to the list of known hosts.
+ip-172-31-34-20
+ubuntu
+up 24 minutes
+```
 
 ### 2-4. SSH 22/tcp 허용 출처
 
